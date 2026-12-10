@@ -1,5 +1,6 @@
 import os, imaplib, smtplib, email
 from email.message import EmailMessage
+from email.header import decode_header, make_header
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -34,7 +35,9 @@ def fetch_unread(limit=15):
                     break
         else:
             body = m.get_payload(decode=True).decode(errors="ignore")
-        out.append({"from": m["From"], "subject": m["Subject"],
+        subject = str(make_header(decode_header(m["Subject"] or "")))
+        sender = str(make_header(decode_header(m["From"] or "")))
+        out.append({"from": sender, "subject": subject,
                     "message_id": m["Message-ID"], "body": body[:3000]})
     M.logout()
     return out
